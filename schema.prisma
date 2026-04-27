@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Athlete {
+  id             String   @id @default(cuid())
+  name           String
+  email          String   @unique
+  password       String
+  sport          String
+  position       String?
+  height         Float?
+  weight         Float?
+  bio            String?
+  profileImage   String?
+  videos         Video[]
+  stats          Stats?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Video {
+  id        String   @id @default(cuid())
+  url       String
+  title     String
+  athleteId String
+  athlete   Athlete  @relation(fields: [athleteId], references: [id])
+}
+
+model Stats {
+  id        String   @id @default(cuid())
+  athleteId String   @unique
+  athlete   Athlete  @relation(fields: [athleteId], references: [id])
+  // Generic stats - can be expanded per sport
+  speed     Float?
+  stamina   Float?
+  strength  Float?
+  data      Json?    // Specific stats for different sports
+}
